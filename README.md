@@ -33,7 +33,7 @@ OpenSource Guardian is a Java-based command-line application that analyzes publi
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/OpenSourceGuardian.git
+git clone https://github.com/Abhi143388/OpenSourceGuardian.git
 ```
 
 Navigate to the project directory:
@@ -109,7 +109,7 @@ Please open an issue before making significant changes.
 
 ## License
 
-The project license will be specified in the `LICENSE` file.
+This project is licensed under the MIT License. See the `LICENSE` file for details.
 
 ---
 
