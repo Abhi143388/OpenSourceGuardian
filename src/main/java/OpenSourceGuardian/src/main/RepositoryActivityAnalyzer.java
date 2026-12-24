@@ -1,13 +1,16 @@
 
 package OpenSourceGuardian.src.main;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class RepositoryActivityAnalyzer {
 
@@ -58,25 +61,44 @@ public class RepositoryActivityAnalyzer {
 
             String json = response.body();
 
-            Pattern commitPattern = Pattern.compile(
-                    "\"sha\"\\s*:\\s*\"([^\"]+)\""
-            );
+            JsonElement root = JsonParser.parseString(json);
 
-            Matcher commitMatcher = commitPattern.matcher(json);
+            if (!root.isJsonArray()) {
+                System.out.println("Invalid commit history response.");
+                return;
+            }
+
+            JsonArray commits = root.getAsJsonArray();
 
             int commitCount = 0;
             String latestCommit = "Not available";
 
-            while (commitMatcher.find()) {
+            for (JsonElement element : commits) {
+
+                if (!element.isJsonObject()) {
+                    continue;
+                }
+
+                JsonObject commitObject = element.getAsJsonObject();
+
+                if (!commitObject.has("sha")
+                        || !commitObject.get("sha").isJsonPrimitive()) {
+                    continue;
+                }
+
+                String sha = commitObject.get("sha").getAsString();
+
+                if (sha == null || sha.isBlank()) {
+                    continue;
+                }
 
                 commitCount++;
 
                 if (commitCount == 1) {
-                    latestCommit = commitMatcher.group(1);
+                    latestCommit = sha;
                 }
             }
 
-            // Store repository activity results
             result.activityAnalysisCompleted = true;
             result.recentCommits = commitCount;
 
@@ -88,9 +110,9 @@ public class RepositoryActivityAnalyzer {
 
             System.out.println(
                     "Activity Status: "
-                    + (commitCount > 0
-                    ? "Commit activity detected"
-                    : "No commits detected"));
+                            + (commitCount > 0
+                            ? "Commit activity detected"
+                            : "No commits detected"));
 
             System.out.println(
                     "Note: This analyzer retrieves up to 10 recent commits.");

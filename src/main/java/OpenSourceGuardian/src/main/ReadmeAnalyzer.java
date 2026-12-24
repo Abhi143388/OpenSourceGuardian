@@ -102,7 +102,7 @@ public class ReadmeAnalyzer {
         return null;
     }
 
-    private static void displayReport(
+     static void displayReport(
             String readme,
             RepositoryAnalysisResult result) {
 

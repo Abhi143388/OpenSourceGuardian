@@ -129,7 +129,7 @@ public class TestFileAnalyzer {
         System.out.println("========================================");
     }
 
-    private static boolean isInsideTestDirectory(String path) {
+    static boolean isInsideTestDirectory(String path) {
 
         String[] parts = path.split("/");
 
@@ -143,7 +143,7 @@ public class TestFileAnalyzer {
         return false;
     }
 
-    private static boolean hasTestClassName(String path) {
+     static boolean hasTestClassName(String path) {
 
         String fileName = path.substring(
                 path.lastIndexOf("/") + 1);
@@ -152,7 +152,7 @@ public class TestFileAnalyzer {
                 "(?i).*(Test|Tests|TestCase)\\.java");
     }
 
-    private static String findTestDirectoryRoot(String path) {
+  static String findTestDirectoryRoot(String path) {
 
         String[] parts = path.split("/");
 

@@ -15,28 +15,49 @@ public class GitHubRepositoryAnalyzer {
             .connectTimeout(Duration.ofSeconds(15))
             .build();
 
-    public static void analyze(String url) {
+    static String[] extractOwnerAndRepo(String url) {
 
         try {
             URI uri = URI.create(url);
 
-            if (!"github.com".equalsIgnoreCase(uri.getHost())) {
-                System.out.println("Invalid GitHub URL!");
-                return;
+            if (!"https".equalsIgnoreCase(uri.getScheme())
+                    || !"github.com".equalsIgnoreCase(uri.getHost())
+                    || uri.getUserInfo() != null
+                    || uri.getPort() != -1) {
+                return null;
             }
 
-            String[] parts = uri.getPath()
+            String path = uri.getPath()
                     .replaceAll("^/|/$", "")
-                    .replaceFirst("\\.git$", "")
-                    .split("/");
+                    .replaceFirst("\\.git$", "");
 
-            if (parts.length != 2) {
-                System.out.println("Invalid repository URL!");
+            String[] parts = path.split("/");
+
+            if (parts.length != 2
+                    || parts[0].isBlank()
+                    || parts[1].isBlank()) {
+                return null;
+            }
+
+            return parts;
+
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static void analyze(String url) {
+
+        try {
+            String[] repositoryDetails = extractOwnerAndRepo(url);
+
+            if (repositoryDetails == null) {
+                System.out.println("Invalid GitHub repository URL!");
                 return;
             }
 
-            String owner = parts[0];
-            String repo = parts[1];
+            String owner = repositoryDetails[0];
+            String repo = repositoryDetails[1];
 
             String apiUrl = "https://api.github.com/repos/"
                     + owner + "/" + repo;
@@ -71,7 +92,6 @@ public class GitHubRepositoryAnalyzer {
 
             String json = response.body();
 
-            // Parse GitHub API response using Gson
             JsonObject repositoryJson = JsonUtils.parseObject(json);
 
             String branch = JsonUtils.getString(
@@ -98,17 +118,12 @@ public class GitHubRepositoryAnalyzer {
 
             System.out.println("========================================");
 
-            // Create shared analysis result object
             RepositoryAnalysisResult result =
                     new RepositoryAnalysisResult();
 
-            // Module 2: README Analysis
             ReadmeAnalyzer.analyze(owner, repo, result);
-
-            // Module 3: License Analysis
             LicenseAnalyzer.analyze(json, result);
 
-            // Module 4: Test File Analysis
             if (branch != null) {
                 TestFileAnalyzer.analyze(
                         owner, repo, branch, result);
@@ -117,15 +132,12 @@ public class GitHubRepositoryAnalyzer {
                         "Test analysis skipped: Default branch unavailable.");
             }
 
-            // Module 5: Repository Activity Analysis
             RepositoryActivityAnalyzer.analyze(
                     owner, repo, result);
 
-            // Module 6: Issues and Pull Requests Analysis
             IssuesAndPullRequestsAnalyzer.analyze(
                     owner, repo, result);
 
-            // Module 7: Repository Health Score
             RepositoryHealthAnalyzer.analyze(result);
 
         } catch (Exception e) {

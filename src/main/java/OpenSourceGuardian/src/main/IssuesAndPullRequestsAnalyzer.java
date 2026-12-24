@@ -25,14 +25,12 @@ public class IssuesAndPullRequestsAnalyzer {
 
         try {
 
-            // Open issues and pull requests
             int[] openResults = fetchCounts(owner, repo, "open");
 
             if (openResults == null) {
                 return;
             }
 
-            // Closed issues and pull requests
             int[] closedResults = fetchCounts(owner, repo, "closed");
 
             if (closedResults == null) {
@@ -42,7 +40,6 @@ public class IssuesAndPullRequestsAnalyzer {
             int totalIssues = openResults[0] + closedResults[0];
             int totalPullRequests = openResults[1] + closedResults[1];
 
-            // Store issues and PR analysis results
             result.issuesAnalysisCompleted = true;
             result.totalIssues = totalIssues;
             result.totalPullRequests = totalPullRequests;
@@ -72,6 +69,37 @@ public class IssuesAndPullRequestsAnalyzer {
 
         System.out.println(
                 "======================================================");
+    }
+
+    static int[] countIssuesAndPullRequests(String json) {
+
+        Pattern itemPattern = Pattern.compile(
+                "\"number\"\\s*:\\s*\\d+");
+
+        Matcher itemMatcher = itemPattern.matcher(json);
+
+        int totalItems = 0;
+
+        while (itemMatcher.find()) {
+            totalItems++;
+        }
+
+        Pattern pullRequestPattern = Pattern.compile(
+                "\"pull_request\"\\s*:"
+        );
+
+        Matcher pullRequestMatcher =
+                pullRequestPattern.matcher(json);
+
+        int pullRequests = 0;
+
+        while (pullRequestMatcher.find()) {
+            pullRequests++;
+        }
+
+        int issues = totalItems - pullRequests;
+
+        return new int[]{issues, pullRequests};
     }
 
     private static int[] fetchCounts(
@@ -104,34 +132,6 @@ public class IssuesAndPullRequestsAnalyzer {
             return null;
         }
 
-        String json = response.body();
-
-        Pattern itemPattern = Pattern.compile(
-                "\"number\"\\s*:\\s*\\d+");
-
-        Matcher itemMatcher = itemPattern.matcher(json);
-
-        int totalItems = 0;
-
-        while (itemMatcher.find()) {
-            totalItems++;
-        }
-
-        Pattern pullRequestPattern = Pattern.compile(
-                "\"pull_request\"\\s*:"
-        );
-
-        Matcher pullRequestMatcher =
-                pullRequestPattern.matcher(json);
-
-        int pullRequests = 0;
-
-        while (pullRequestMatcher.find()) {
-            pullRequests++;
-        }
-
-        int issues = totalItems - pullRequests;
-
-        return new int[]{issues, pullRequests};
+        return countIssuesAndPullRequests(response.body());
     }
 }
