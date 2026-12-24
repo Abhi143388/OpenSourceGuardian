@@ -72,35 +72,27 @@ public class TestFileAnalyzer {
 
             while (matcher.find()) {
 
-                String path = matcher.group(1);
+                String path = matcher.group(1)
+                        .replace("\\/", "/");
 
                 String lowerPath = path.toLowerCase();
 
                 if (lowerPath.endsWith(".java")
-                        && (lowerPath.contains("test")
-                        || lowerPath.contains("tests"))) {
+                        && (isInsideTestDirectory(lowerPath)
+                        || hasTestClassName(lowerPath))) {
 
                     testFiles.add(path);
                 }
 
-                if (lowerPath.equals("test")
-                        || lowerPath.startsWith("test/")
-                        || lowerPath.equals("tests")
-                        || lowerPath.startsWith("tests/")
-                        || lowerPath.contains("/test/")
-                        || lowerPath.contains("/tests/")) {
+                String testRoot = findTestDirectoryRoot(path);
 
-                    String directory = path.contains("/")
-                            ? path.substring(0, path.lastIndexOf("/"))
-                            : path;
+                if (testRoot != null
+                        && !testDirectories.contains(testRoot)) {
 
-                    if (!testDirectories.contains(directory)) {
-                        testDirectories.add(directory);
-                    }
+                    testDirectories.add(testRoot);
                 }
             }
 
-            // Store test analysis results
             result.testAnalysisCompleted = true;
             result.testFilesFound = testFiles.size();
 
@@ -135,5 +127,55 @@ public class TestFileAnalyzer {
         }
 
         System.out.println("========================================");
+    }
+
+    private static boolean isInsideTestDirectory(String path) {
+
+        String[] parts = path.split("/");
+
+        for (String part : parts) {
+
+            if (part.equals("test") || part.equals("tests")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean hasTestClassName(String path) {
+
+        String fileName = path.substring(
+                path.lastIndexOf("/") + 1);
+
+        return fileName.matches(
+                "(?i).*(Test|Tests|TestCase)\\.java");
+    }
+
+    private static String findTestDirectoryRoot(String path) {
+
+        String[] parts = path.split("/");
+
+        for (int i = 0; i < parts.length; i++) {
+
+            if (parts[i].equalsIgnoreCase("test")
+                    || parts[i].equalsIgnoreCase("tests")) {
+
+                StringBuilder root = new StringBuilder();
+
+                for (int j = 0; j <= i; j++) {
+
+                    if (j > 0) {
+                        root.append("/");
+                    }
+
+                    root.append(parts[j]);
+                }
+
+                return root.toString();
+            }
+        }
+
+        return null;
     }
 }

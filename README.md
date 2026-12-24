@@ -17,42 +17,62 @@ OpenSource Guardian is a Java-based command-line application that analyzes publi
 ## Technology Stack
 
 - Java 26
+- Apache Maven
+- Gson
+- JUnit 5
 - GitHub REST API
 - Java HttpClient
-- Java Regular Expressions
 - VS Code
 
 ## Requirements
 
-- Java Development Kit (JDK) 26 or compatible version supporting the APIs used.
+Before installing the project, make sure you have:
+
+- JDK 26 or a compatible version supporting the APIs used.
+- Apache Maven 3.10.3 or compatible version.
+- Git.
 - Internet connection.
 - A public GitHub repository URL to analyze.
 
-## How to Run
+## Installation
 
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Abhi143388/OpenSourceGuardian.git
 ```
 
-Navigate to the project directory:
+### 2. Navigate to the Project Directory
 
 ```bash
 cd OpenSourceGuardian
 ```
 
-Compile the source files:
+### 3. Build the Project
 
 ```bash
-javac -d out src/main/*.java
+mvn clean package
 ```
 
-Run the application:
+Maven downloads the required dependencies and compiles the project.
+
+## Running the Application
+
+Execute the following command from the project root directory:
 
 ```bash
-java -cp out OpenSourceGuardian.src.main.Main
+mvn exec:java '-Dexec.mainClass=OpenSourceGuardian.src.main.Main'
 ```
+
+## Running Tests
+
+Run the automated unit tests using:
+
+```bash
+mvn clean test
+```
+
+The project uses JUnit 5 for automated testing.
 
 ## How to Use
 
@@ -60,57 +80,4 @@ java -cp out OpenSourceGuardian.src.main.Main
 2. Select **Analyze GitHub Repository** from the main menu.
 3. Enter a valid public GitHub repository URL.
 4. Wait for the analysis to complete.
-5. Review the repository details and health report.
-
-## Repository Health Score
-
-The application currently evaluates five categories:
-
-| Category | Maximum Score |
-|---|---:|
-| README Documentation | 25 |
-| License Availability | 15 |
-| Test File Indicators | 20 |
-| Commit History Indicator | 20 |
-| Community Interaction Indicator | 20 |
-| **Total** | **100** |
-
-The health score is a heuristic indicator, not an official GitHub quality rating or an industry-standard assessment.
-
-## Current Limitations
-
-- README quality is evaluated using basic indicators.
-- Test file detection does not measure test coverage or execution.
-- Commit analysis retrieves a limited number of recent commits.
-- Issues and pull request retrieval is limited by API pagination.
-- Repository activity indicators do not independently prove active maintenance or collaboration.
-- The application currently uses basic regular-expression-based JSON extraction.
-
-## Project Status
-
-Version: **1.0.0**
-
-Status: Initial development version.
-
-## Future Improvements
-
-- More reliable JSON parsing.
-- Improved README quality evaluation.
-- Better test detection.
-- Commit recency analysis.
-- Pagination support.
-- More detailed repository health reports.
-
-## Contributing
-
-Contributions, suggestions, bug reports, and improvements are welcome.
-
-Please open an issue before making significant changes.
-
-## License
-
-This project is licensed under the MIT License. See the `LICENSE` file for details.
-
----
-
-**OpenSource Guardian – Helping developers understand GitHub repository health.**
+5. Review the repository

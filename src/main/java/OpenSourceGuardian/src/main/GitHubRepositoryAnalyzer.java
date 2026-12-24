@@ -1,13 +1,13 @@
 
 package OpenSourceGuardian.src.main;
 
+import com.google.gson.JsonObject;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class GitHubRepositoryAnalyzer {
 
@@ -71,20 +71,27 @@ public class GitHubRepositoryAnalyzer {
 
             String json = response.body();
 
-            String branch = extractValue(json, "default_branch");
+            // Parse GitHub API response using Gson
+            JsonObject repositoryJson = JsonUtils.parseObject(json);
+
+            String branch = JsonUtils.getString(
+                    repositoryJson, "default_branch");
 
             System.out.println("\n========== REPOSITORY DETAILS ==========");
 
-            printField(json, "name", "Repository Name");
-            printField(json, "full_name", "Full Name");
-            printField(json, "description", "Description");
-            printField(json, "stargazers_count", "Stars");
-            printField(json, "forks_count", "Forks");
-            printField(json, "open_issues_count", "Open Issues");
-            printField(json, "watchers_count", "Watchers");
-            printField(json, "default_branch", "Default Branch");
-            printField(json, "created_at", "Created At");
-            printField(json, "updated_at", "Last Updated");
+            printStringField(repositoryJson, "name", "Repository Name");
+            printStringField(repositoryJson, "full_name", "Full Name");
+            printStringField(repositoryJson, "description", "Description");
+
+            printIntField(repositoryJson, "stargazers_count", "Stars");
+            printIntField(repositoryJson, "forks_count", "Forks");
+            printIntField(repositoryJson, "open_issues_count", "Open Issues");
+            printIntField(repositoryJson, "watchers_count", "Watchers");
+
+            printStringField(repositoryJson, "default_branch",
+                    "Default Branch");
+            printStringField(repositoryJson, "created_at", "Created At");
+            printStringField(repositoryJson, "updated_at", "Last Updated");
 
             System.out.println("Repository URL: "
                     + "https://github.com/" + owner + "/" + repo);
@@ -126,29 +133,23 @@ public class GitHubRepositoryAnalyzer {
         }
     }
 
-    private static void printField(
-            String json, String key, String label) {
+    private static void printStringField(
+            JsonObject json, String key, String label) {
 
-        String value = extractValue(json, key);
+        String value = JsonUtils.getString(json, key);
 
         System.out.println(label + ": "
                 + (value == null ? "Not available" : value));
     }
 
-    private static String extractValue(String json, String key) {
+    private static void printIntField(
+            JsonObject json, String key, String label) {
 
-        Pattern pattern = Pattern.compile(
-                "\"" + Pattern.quote(key)
-                + "\"\\s*:\\s*(?:\"((?:\\\\.|[^\"\\\\])*)\"|(\\d+))");
-
-        Matcher matcher = pattern.matcher(json);
-
-        if (matcher.find()) {
-            return matcher.group(1) != null
-                    ? matcher.group(1)
-                    : matcher.group(2);
+        if (JsonUtils.hasField(json, key)) {
+            System.out.println(label + ": "
+                    + JsonUtils.getInt(json, key));
+        } else {
+            System.out.println(label + ": Not available");
         }
-
-        return null;
     }
 }

@@ -116,7 +116,15 @@ public class ReadmeAnalyzer {
         ).matcher(readme).find();
 
         boolean hasInstallation = containsAny(readme,
-                "installation", "getting started", "setup");
+                "installation",
+                "getting started",
+                "setup",
+                "how to run",
+                "requirements",
+                "prerequisites",
+                "git clone",
+                "mvn clean package",
+                "mvn install");
 
         boolean hasUsage = containsAny(readme,
                 "usage", "how to use", "examples");
@@ -143,7 +151,6 @@ public class ReadmeAnalyzer {
         if (hasLicense) score += 10;
         if (hasCodeExample) score += 5;
 
-        // Store README analysis results
         result.readmeAnalyzed = true;
         result.readmeScore = score;
 
@@ -155,7 +162,8 @@ public class ReadmeAnalyzer {
         System.out.println("\nSection Checks:");
 
         printCheck("Headings", hasHeading);
-        printCheck("Installation Instructions", hasInstallation);
+        printCheck("Installation / Setup Instructions",
+                hasInstallation);
         printCheck("Usage Instructions", hasUsage);
         printCheck("Features Section", hasFeatures);
         printCheck("Contribution Guidelines", hasContribution);
@@ -186,6 +194,7 @@ public class ReadmeAnalyzer {
     }
 
     private static void printCheck(String label, boolean passed) {
+
         System.out.println(label + ": "
                 + (passed ? "Present" : "Missing"));
     }

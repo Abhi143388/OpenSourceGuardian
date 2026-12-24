@@ -16,3 +16,9 @@ Thumbs.db
 
 # Logs
 *.log
+# Temporary troubleshooting files
+manual-test/
+META-INF/
+classpath.txt
+effective-pom
+*-debug.txt
